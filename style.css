@@ -16,6 +16,7 @@
   --hl-line-edge: #e0b33c;
   --board: #3b6ea8;   --board-bg: #edf3fa;
   --oral: #a8641b;    --oral-bg: #fbf3e8;
+  --notes: #2f7d4a;   --notes-bg: #edf6ef;
   --added: #6b4fa8;   --added-bg: #f3effa;
   --nb: #b45309;      --nb-bg: #fdf1e3;
   --ask: #b42318;     --ask-bg: #fdecea;
@@ -34,7 +35,7 @@
     --bg: #15171b; --paper: #1b1e23; --ink: #e7e4dd; --ink-2: #c3c0b9; --muted: #8d9097;
     --line: #2c3037; --line-2: #24272d; --accent: #4fb3a7; --accent-soft: #1d3633; --link: #6cc7bb;
     --code-bg: #20242a; --code-ink: #dcd9d2; --hl-line: #3a3420; --hl-line-edge: #d9a93a;
-    --board: #7fa8dc; --board-bg: #1c2633; --oral: #e0a35e; --oral-bg: #2e241a;
+    --board: #7fa8dc; --board-bg: #1c2633; --oral: #e0a35e; --oral-bg: #2e241a; --notes: #7cc79a; --notes-bg: #1a2b21;
     --added: #ad95e6; --added-bg: #262035; --nb: #f0a35a; --nb-bg: #2f2418;
     --ask: #f08a80; --ask-bg: #331d1c; --def: #4fb3a7; --def-bg: #1a2c2a;
     --shadow: 0 10px 30px rgba(0, 0, 0, .45); color-scheme: dark;
@@ -44,7 +45,7 @@
   --bg: #15171b; --paper: #1b1e23; --ink: #e7e4dd; --ink-2: #c3c0b9; --muted: #8d9097;
   --line: #2c3037; --line-2: #24272d; --accent: #4fb3a7; --accent-soft: #1d3633; --link: #6cc7bb;
   --code-bg: #20242a; --code-ink: #dcd9d2; --hl-line: #3a3420; --hl-line-edge: #d9a93a;
-  --board: #7fa8dc; --board-bg: #1c2633; --oral: #e0a35e; --oral-bg: #2e241a;
+  --board: #7fa8dc; --board-bg: #1c2633; --oral: #e0a35e; --oral-bg: #2e241a; --notes: #7cc79a; --notes-bg: #1a2b21;
   --added: #ad95e6; --added-bg: #262035; --nb: #f0a35a; --nb-bg: #2f2418;
   --ask: #f08a80; --ask-bg: #331d1c; --def: #4fb3a7; --def-bg: #1a2c2a;
   --shadow: 0 10px 30px rgba(0, 0, 0, .45); color-scheme: dark;
@@ -147,6 +148,7 @@ body.drawer-open .toc { display: none; }
 .callout .ctag { display: block; font: 600 11px var(--sans); letter-spacing: .07em; text-transform: uppercase; margin-bottom: 4px; }
 .callout.board { border-color: var(--board); background: var(--board-bg); } .callout.board .ctag { color: var(--board); }
 .callout.oral  { border-color: var(--oral);  background: var(--oral-bg); }  .callout.oral .ctag  { color: var(--oral); }
+.callout.notes { border-color: var(--notes); background: var(--notes-bg); } .callout.notes .ctag { color: var(--notes); }
 .callout.added { border-color: var(--added); background: var(--added-bg); } .callout.added .ctag { color: var(--added); }
 .callout.nb    { border-color: var(--nb);    background: var(--nb-bg); }    .callout.nb .ctag    { color: var(--nb); }
 .callout.ask   { border-color: var(--ask);   background: var(--ask-bg); }   .callout.ask .ctag   { color: var(--ask); }

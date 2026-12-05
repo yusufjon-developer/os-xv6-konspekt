@@ -116,7 +116,7 @@
   }
   marked.use({ renderer, gfm: true, breaks: false });
 
-  const CALLOUT = { board: "с экрана", oral: "устно", added: "дополнено", nb: "NB", ask: "под вопросом", def: "Def", thm: "Thm", alg: "Alg" };
+  const CALLOUT = { board: "с экрана", oral: "устно", notes: "из тетради", added: "дополнено", nb: "NB", ask: "под вопросом", def: "Def", thm: "Thm", alg: "Alg" };
   function postProcess(root) {
     // выноски > [!type] подпись
     $$("blockquote", root).forEach((bq) => {
