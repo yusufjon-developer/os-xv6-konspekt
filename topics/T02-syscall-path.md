@@ -19,7 +19,7 @@
 | [L1](#p=lectures/L01-2026-09-23) | `consoleinit()` записывает `consoleread`/`consolewrite` в `devsw[CONSOLE]`; MMIO; регистры UART, `WriteReg` |
 | [L2](#p=lectures/L02-2026-09-26) | конец `uartinit()`: включение прерываний на приём и передачу, блокировка `tx_lock` |
 | [L5](#p=lectures/L05-2026-10-14) | `stvec`, `sepc`, `scause`, `sscratch`, `ecall`/`sret`; `uservec`/`userret`; `usertrap()`, `epc += 4`; таблица `syscalls[]` |
-| [L6](#p=lectures/L06-2026-10-24) | `argraw`/`argint`/`argaddr` (на примере `sys_sbrk`); `devintr()`, PLIC, `UART0_IRQ = 10` |
+| [L6](#p=lectures/L06-2026-10-24) | перечень системных вызовов xv6 (незаписанное начало, по тетради); `argraw`/`argint`/`argaddr` (на примере `sys_sbrk`); `devintr()`, PLIC, `UART0_IRQ = 10` |
 | [L11](#p=lectures/L11-2026-11-11) | `struct file`: `type`, `readable`/`writable`, `major` |
 | [L12](#p=lectures/L12-2026-11-12) | `fileread`/`filewrite`, `devsw` как «ООП на C», `argfd()`, `sys_read`/`sys_write` |
 | [L14](#p=lectures/L14-2026-11-18), [L15](#p=lectures/L15-2026-11-19) | журнал: `begin_op`/`end_op`/`log_write`/`commit`; системный вызов `sync` |
@@ -278,6 +278,38 @@ kernel/file.c#L168-L174 | `writei` записал меньше куска — о
 ```
 
 Итог: на консоль `write` возвращается, когда байты ушли в UART; в файл — когда транзакция **зафиксирована** на диске. Каждый `write` в файл — свой коммит, поэтому много мелких записей намного медленнее одной большой ([L14](#p=lectures/L14-2026-11-18), опыт в «Посмотреть самому»). Канал (`FD_PIPE`) — третья ветка: `pipewrite()` ([L15](#p=lectures/L15-2026-11-19)).
+
+## Все системные вызовы и их обработчики
+
+> [!notes] тетрадь, стр. p19–p20
+> Перечень системных вызовов лектор давал в начале [L6](#p=lectures/L06-2026-10-24), которое не записано; он сохранился только в тетради (там же — что делает каждый вызов). Тетрадь формулирует и общий принцип, на котором держится вся эта страница: **на уровне программы системный вызов выглядит как обычный вызов функции, а реализован инструкцией `ecall`; на уровне системы это прерывание.**
+
+Путь `write` выше одинаков для всех вызовов до `syscalls[num]()`; различаются только обработчики `sys_*`. Номера — из [kernel/syscall.h](xv6:kernel/syscall.h#L1-L23), что делает каждый вызов и какие у него аргументы — в [Т0](#p=topics/T00-intro-boot), «Все системные вызовы xv6». Процессные вызовы лежат в `sysproc.c` и обычно сводятся к функции из `proc.c`; файловые — в `sysfile.c`; `sync` — в `log.c`, рядом с журналом.
+
+| `SYS_*` | вызов | обработчик | группа |
+|---|---|---|---|
+| 1 | `fork` | [kernel/sysproc.c:26](xv6:kernel/sysproc.c#L26) → `kfork()` | процессы |
+| 2 | `exit` | [kernel/sysproc.c:11](xv6:kernel/sysproc.c#L11) → `kexit()` | процессы |
+| 3 | `wait` | [kernel/sysproc.c:32](xv6:kernel/sysproc.c#L32) → `kwait()` | процессы |
+| 4 | `pipe` | [kernel/sysfile.c:502](xv6:kernel/sysfile.c#L502) | дескрипторы |
+| 5 | `read` | [kernel/sysfile.c:69](xv6:kernel/sysfile.c#L69) → `fileread()` | дескрипторы |
+| 6 | `kill` | [kernel/sysproc.c:93](xv6:kernel/sysproc.c#L93) → `kkill()` | процессы |
+| 7 | `exec` | [kernel/sysfile.c:459](xv6:kernel/sysfile.c#L459) → `kexec()` | процессы |
+| 8 | `fstat` | [kernel/sysfile.c:111](xv6:kernel/sysfile.c#L111) → `filestat()` | дескрипторы |
+| 9 | `chdir` | [kernel/sysfile.c:434](xv6:kernel/sysfile.c#L434) | файловая система |
+| 10 | `dup` | [kernel/sysfile.c:55](xv6:kernel/sysfile.c#L55) | дескрипторы |
+| 11 | `getpid` | [kernel/sysproc.c:20](xv6:kernel/sysproc.c#L20) | процессы |
+| 12 | `sbrk` | [kernel/sysproc.c:40](xv6:kernel/sysproc.c#L40) → `growproc()` или `p->sz += n` | память |
+| 13 | `pause` | [kernel/sysproc.c:68](xv6:kernel/sysproc.c#L68) | время |
+| 14 | `uptime` | [kernel/sysproc.c:104](xv6:kernel/sysproc.c#L104) | время |
+| 15 | `open` | [kernel/sysfile.c:329](xv6:kernel/sysfile.c#L329) | файловая система |
+| 16 | `write` | [kernel/sysfile.c:83](xv6:kernel/sysfile.c#L83) → `filewrite()` | дескрипторы |
+| 17 | `mknod` | [kernel/sysfile.c:414](xv6:kernel/sysfile.c#L414) → `create()` | файловая система |
+| 18 | `unlink` | [kernel/sysfile.c:202](xv6:kernel/sysfile.c#L202) | файловая система |
+| 19 | `link` | [kernel/sysfile.c:124](xv6:kernel/sysfile.c#L124) | файловая система |
+| 20 | `mkdir` | [kernel/sysfile.c:398](xv6:kernel/sysfile.c#L398) → `create()` | файловая система |
+| 21 | `close` | [kernel/sysfile.c:98](xv6:kernel/sysfile.c#L98) → `fileclose()` | дескрипторы |
+| 22 | `sync` | [kernel/log.c:247](xv6:kernel/log.c#L247) | журнал |
 
 ## Как добавить свой системный вызов
 

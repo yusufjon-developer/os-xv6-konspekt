@@ -190,7 +190,7 @@ def askpass_env():
 
 
 def ssh_base(batch=True):
-    cmd = ["ssh", "-o", "ConnectTimeout=10", "-o", "ServerAliveInterval=30"]
+    cmd = ["ssh", "-o", "ConnectTimeout=10", "-o", "ServerAliveInterval=30", "-o", "LogLevel=ERROR"]
     if CFG.get("password"):
         cmd += ["-o", "PreferredAuthentications=password,keyboard-interactive,publickey", "-o", "NumberOfPasswordPrompts=1"]
     elif batch:
