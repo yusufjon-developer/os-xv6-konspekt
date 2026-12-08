@@ -158,7 +158,7 @@
       const box = mk("div", "nav-group"); box.append(mk("h4", null, g));
       list.forEach((p) => {
         const a = mk("a", "nav-link"); a.href = "#p=" + p.id; a.dataset.id = p.id;
-        const m = /^([LTPТ]\d+[а-яa-z]?)\s*[·.—-]\s*(.*)$/.exec(p.title);
+        const m = /^([LTPТВ]\d+[а-яa-z]?)\s*[·.—-]\s*(.*)$/.exec(p.title);
         if (m) { a.append(mk("span", "d", m[1] + dateOf(p.id))); a.append(document.createTextNode(m[2])); }
         else a.textContent = p.title;
         box.append(a);
