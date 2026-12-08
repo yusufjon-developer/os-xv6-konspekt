@@ -7,7 +7,7 @@ import os, re, sys, json, datetime
 ROOT = r"C:\Users\zhang\Documents\MSU\Операционные системы\конспект"
 SITE = os.path.join(ROOT, "site")
 XV6 = r"D:\VirtualMachines\shared\xv6-riscv"
-GROUPS = [("", "Начало"), ("lectures", "Занятия"), ("topics", "Механизмы"), ("practice", "Практикум")]
+GROUPS = [("", "Начало"), ("answers", "Ответы к экзамену"), ("lectures", "Занятия"), ("topics", "Механизмы"), ("practice", "Практикум")]
 SRC_EXT = (".c", ".h", ".S", ".pl", ".ld", ".py")
 
 
@@ -117,6 +117,21 @@ def check(pgs, src):
             for x in (a, b):
                 if x and not (1 <= int(x) <= n):
                     print(f"BAD line  {p['id']}: {m.group(0)} (в файле {n} строк)"); bad += 1
+    # внутренние ссылки #p=<id>[&a=<якорь>] и якоря определений
+    ids = {p["id"] for p in pgs}
+    anchors = {}
+    for p in pgs:
+        a = set()
+        for m in re.finditer(r"^(?:> )?(Def|Prop|Alg|Thm) (\d+)\.(\d+)", p["md"], re.M):
+            a.add(f"def-{m.group(1).lower()}-{m.group(2)}-{m.group(3)}")
+        anchors[p["id"]] = a
+    for p in pgs:
+        for m in re.finditer(r"\(#p=([^)&\s]+)(?:&a=([^)\s]+))?\)", p["md"]):
+            pid, anc = m.group(1), m.group(2)
+            if pid not in ids:
+                print(f"BAD page  {p['id']}: #p={pid}"); bad += 1
+            elif anc and anc not in anchors[pid]:
+                print(f"BAD anchor {p['id']}: #p={pid}&a={anc}"); bad += 1
     print(f"ссылок с ошибками: {bad}")
     return bad
 
